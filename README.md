@@ -1,4 +1,4 @@
-# Software Testing Portfolio
+# Software Testing Coursework
 
 **Gorazd Ivanoski** · Computer Science student at FINKI, Skopje · [LinkedIn](https://www.linkedin.com/in/gorazd-ivanoski)
 
