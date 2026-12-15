@@ -1,0 +1,1060 @@
+{
+  "info": {
+    "_postman_id": "0aabb6a0-b6b6-495f-ae0c-05a4005728fe",
+    "name": "GoRest - Users API Tests",
+    "description": "Automated API tests for the GoRest v3 Users resource.  \nCovers positive and negative CRUD scenarios, authentication,  \nauthorization, input validation, state verification and test data cleanup.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58325256"
+  },
+  "item": [
+    {
+      "name": "01 - Create User",
+      "item": [
+        {
+          "name": "Create User - Valid Data",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"userId\");",
+                  "",
+                  "const uniqueId = pm.variables.replaceIn(\"{{$guid}}\");",
+                  "",
+                  "pm.collectionVariables.set(",
+                  "    \"userEmail\",",
+                  "    `test-${uniqueId}@example.com`",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"User ID is a valid UUID\", function () {",
+                  "    pm.expect(response.id).to.match(",
+                  "        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"User name is correct\", function () {",
+                  "    pm.expect(response.name).to.eql(\"Software Testing User\");",
+                  "});",
+                  "",
+                  "pm.test(\"User email is correct\", function () {",
+                  "    pm.expect(response.email).to.eql(",
+                  "        pm.collectionVariables.get(\"userEmail\")",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"User status is active\", function () {",
+                  "    pm.expect(response.status).to.eql(\"active\");",
+                  "});",
+                  "",
+                  "pm.test(\"Created user is not read-only\", function () {",
+                  "    pm.expect(response.read_only).to.eql(false);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201 && response.id &&",
+                  "    response.read_only === false) {",
+                  "    pm.collectionVariables.set(\"userId\", response.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Software Testing User\",\r\n    \"email\": \"{{userEmail}}\",\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Created User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"User ID matches created user\", function () {",
+                  "    pm.expect(response.id).to.eql(",
+                  "        pm.collectionVariables.get(\"userId\")",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"User name is correctly persisted\", function () {",
+                  "    pm.expect(response.name).to.eql(\"Software Testing User\");",
+                  "});",
+                  "",
+                  "pm.test(\"User email is correctly persisted\", function () {",
+                  "    pm.expect(response.email).to.eql(",
+                  "        pm.collectionVariables.get(\"userEmail\")",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"User status is correctly persisted\", function () {",
+                  "    pm.expect(response.status).to.eql(\"active\");",
+                  "});",
+                  "",
+                  "pm.test(\"User is not read-only\", function () {",
+                  "    pm.expect(response.read_only).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Missing Name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Content\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Error code is validation_failed\", function () {",
+                  "    pm.expect(response.code).to.eql(\"validation_failed\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation errors\", function () {",
+                  "    pm.expect(response.errors).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Validation error refers to missing name\", function () {",
+                  "    pm.expect(response.errors).to.be.an(\"array\");",
+                  "    pm.expect(",
+                  "        response.errors.some(error => error.pointer === \"/name\")",
+                  "    ).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"No user ID is returned\", function () {",
+                  "    pm.expect(response).to.not.have.property(\"id\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"test-{{$guid}}@example.com\",\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Missing Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Error code is validation_failed\", function () {",
+                  "    pm.expect(response.code).to.eql(\"validation_failed\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation errors\", function () {",
+                  "    pm.expect(response.errors).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Email is identified as a required field\", function () {",
+                  "    pm.expect(",
+                  "        response.errors.some(error =>",
+                  "            error.pointer === \"/email\" &&",
+                  "            error.code === \"required\"",
+                  "        )",
+                  "    ).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"No user ID is returned\", function () {",
+                  "    pm.expect(response).to.not.have.property(\"id\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Software Testing User\",\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Invalid Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Error code is validation_failed\", function () {",
+                  "    pm.expect(response.code).to.eql(\"validation_failed\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation errors\", function () {",
+                  "    pm.expect(response.errors).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Validation error refers to invalid email\", function () {",
+                  "    pm.expect(",
+                  "        response.errors.some(error =>",
+                  "            error.pointer === \"/email\"",
+                  "        )",
+                  "    ).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"No user ID is returned\", function () {",
+                  "    pm.expect(response).to.not.have.property(\"id\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Software Testing User\",\r\n    \"email\": \"invalid-email\",\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Invalid Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Error code is validation_failed\", function () {",
+                  "    pm.expect(response.code).to.eql(\"validation_failed\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains validation errors\", function () {",
+                  "    pm.expect(response.errors).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Validation error refers to invalid status\", function () {",
+                  "    pm.expect(",
+                  "        response.errors.some(error =>",
+                  "            error.pointer === \"/status\"",
+                  "        )",
+                  "    ).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"No user ID is returned\", function () {",
+                  "    pm.expect(response).to.not.have.property(\"id\");",
+                  "});",
+                  "",
+                  "pm.test(\"Validation error refers to invalid status\", function () {",
+                  "    pm.expect(",
+                  "        response.errors.some(error =>",
+                  "            error.pointer === \"/status\" &&",
+                  "            error.code === \"invalid\"",
+                  "        )",
+                  "    ).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Software Testing User\",\r\n    \"email\": \"test-{{$guid}}@example.com\",\r\n    \"status\": \"unknown\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Duplicate Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 409 Conflict\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response is JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Error code is conflict\", function () {",
+                  "    pm.expect(response.code).to.eql(\"conflict\");",
+                  "});",
+                  "",
+                  "pm.test(\"Error detail describes duplicate email\", function () {",
+                  "    pm.expect(response.detail).to.include(",
+                  "        \"You already have a user with this email\"",
+                  "    );",
+                  "});",
+                  "",
+                  "pm.test(\"Response status is 409\", function () {",
+                  "    pm.expect(response.status).to.eql(409);",
+                  "});",
+                  "",
+                  "pm.test(\"No duplicate user ID is returned\", function () {",
+                  "    pm.expect(response).to.not.have.property(\"id\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Duplicate Test User\",\r\n    \"email\": \"{{userEmail}}\",\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Read User",
+      "item": [
+        {
+          "name": "Get All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains users\", function () {",
+                  "    pm.expect(response.data).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test(\"Users contain required properties\", function () {",
+                  "    response.data.forEach(user => {",
+                  "        pm.expect(user).to.include.keys(\"id\", \"name\", \"email\");",
+                  "    });",
+                  "});",
+                  "",
+                  "const sampleUser = response.data.find(",
+                  "    user => user.read_only === true",
+                  ");",
+                  "",
+                  "pm.test(\"Read-only user exists\", function () {",
+                  "    pm.expect(sampleUser).to.exist;",
+                  "});",
+                  "",
+                  "if (sampleUser) {",
+                  "    pm.collectionVariables.set(\"sampleUserId\", sampleUser.id);",
+                  "    pm.collectionVariables.set(\"sampleUserStatus\", sampleUser.status);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Non-existent User",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set(",
+                  "    \"nonExistentId\",",
+                  "    pm.variables.replaceIn(\"{{$guid}}\")",
+                  ");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Error code is not_found\", function () {",
+                  "    pm.expect(response.code).to.eql(\"not_found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{nonExistentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{nonExistentId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Update User",
+      "item": [
+        {
+          "name": "Update User - Valid Data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"User name is updated\", function () {",
+                  "    pm.expect(response.name).to.eql(\"Updated Testing User\");",
+                  "});",
+                  "",
+                  "pm.test(\"User status is updated\", function () {",
+                  "    pm.expect(response.status).to.eql(\"inactive\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Updated Testing User\",\r\n    \"status\": \"inactive\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Updated User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Updated data is persisted\", function () {",
+                  "    pm.expect(response.name).to.eql(\"Updated Testing User\");",
+                  "    pm.expect(response.status).to.eql(\"inactive\");",
+                  "});",
+                  "",
+                  "pm.test(\"User ID and email remain unchanged\", function () {",
+                  "    pm.expect(response.id).to.eql(",
+                  "        pm.collectionVariables.get(\"userId\")",
+                  "    );",
+                  "    pm.expect(response.email).to.eql(",
+                  "        pm.collectionVariables.get(\"userEmail\")",
+                  "    );",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update User - Invalid Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test(\"Error code is validation_failed\", function () {",
+                  "    pm.expect(response.code).to.eql(\"validation_failed\");",
+                  "});",
+                  "",
+                  "pm.test(\"Invalid status is rejected\", function () {",
+                  "    pm.expect(",
+                  "        response.errors.some(error =>",
+                  "            error.pointer === \"/status\" &&",
+                  "            error.code === \"invalid\"",
+                  "        )",
+                  "    ).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"unknown\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Delete User",
+      "item": [
+        {
+          "name": "Delete User - Valid ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204 No Content\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Deleted User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Deleted user no longer exists\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"not_found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete User - Already Deleted",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404 Not Found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error code is not_found\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"not_found\");",
+                  "});",
+                  "",
+                  "if (pm.response.code === 404) {",
+                  "    pm.collectionVariables.unset(\"userId\");",
+                  "    pm.collectionVariables.unset(\"userEmail\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{userId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Authorization",
+      "item": [
+        {
+          "name": "Create User - Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Request without token is rejected\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"unauthorized\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Unauthorized User\",\r\n    \"email\": \"test-{{$guid}}@example.com\",\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create User - Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Invalid token is rejected\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"unauthorized\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{invalidToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"Unauthorized User\",\r\n    \"email\": \"test-{{$guid}}@example.com\",\r\n    \"status\": \"active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Read-only Data",
+      "item": [
+        {
+          "name": "Update Read-only User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403 Forbidden\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Read-only update is forbidden\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"forbidden\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"status\": \"{{sampleUserStatus}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{sampleUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{sampleUserId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "auth_secret_15c4",
+      "secret": true
+    },
+    {
+      "key": "sampleUserId",
+      "value": ""
+    },
+    {
+      "key": "sampleUserStatus",
+      "value": ""
+    }
+  ]
+}
