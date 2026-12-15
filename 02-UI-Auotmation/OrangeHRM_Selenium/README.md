@@ -1,66 +1,42 @@
-# OrangeHRM – Selenium UI Testing
+# OrangeHRM UI Automation
 
-URL: https://opensource-demo.orangehrmlive.com/
+I automated 16 browser tests for the [OrangeHRM demo](https://opensource-demo.orangehrmlive.com/) as part of my Software Testing coursework at FINKI. The tests cover login, navigation and user management, including how the application handles invalid input and cancelled actions.
 
-## Користени технологии
+**Author:** Gorazd Ivanoski  
+**Last reported run:** 16 of 16 tests passed in Mozilla Firefox.
 
-- Java 17
-- Maven
-- Selenium WebDriver 4.27.0
-- JUnit 5.11.4
-- Mozilla Firefox
-- Page Object Model (POM)
+## Test coverage
 
-## Тест-сценарија
+| Area | Tests | Scenarios |
+| --- | ---: | --- |
+| Login and navigation | 2 | Sign in successfully and open the Add User form. |
+| User creation | 5 | Create a user with valid details. Check validation for empty required fields, mismatched passwords, a duplicate username and a password that is too short. |
+| Search and filtering | 7 | Search for an existing user and a nonexistent user. Filter by role, by status and by multiple criteria. Reset filters. Combine Employee Name and Username in one search. |
+| User deletion | 2 | Confirm deletion of a test user and cancel a deletion request. |
 
-### Додавање корисници
+## How the tests are organized
 
-1. Успешно додавање корисник.
-2. Додавање со празни задолжителни полиња.
-3. Додавање со различни лозинки.
-4. Додавање со веќе постоечко корисничко име.
-5. Додавање со прекратка лозинка.
+The project uses the **Page Object Model** to keep element locators and browser interactions separate from test scenarios.
 
-### Пребарување и филтрирање
+| Class | Responsibility |
+| --- | --- |
+| `UiPage` | Provides shared methods for interacting with page elements. |
+| `UiTest` | Starts and closes WebDriver. |
+| `UserManagementTest` | Creates test users and cleans them up automatically. |
+| `UserData` | Generates unique test data using UUIDs. |
 
-1. Пребарување постоечки корисник.
-2. Пребарување непостоечки корисник.
-3. Филтрирање според User Role.
-4. Филтрирање според Status.
-5. Филтрирање според повеќе критериуми.
-6. Ресетирање на филтрите.
-7. Филтрирање според Employee Name и Username.
+The demo is shared with other users. Unique test data reduces naming conflicts, and cleanup targets only accounts created by the tests.
 
-### Бришење корисници
+## Run the tests
 
-1. Успешно бришење корисник.
-2. Откажување на бришењето корисник.
+Install Java 17, Maven and Mozilla Firefox. Make sure the demo site is reachable. The project uses Selenium WebDriver 4.27.0 and JUnit 5.11.4.
 
-### Дополнителни тестови
+From the directory containing this project's `pom.xml`, run:
 
-1. Успешна најава.
-2. Навигација до формата Add User.
+```sh
+mvn clean test
+```
 
-## Архитектура
+In IntelliJ IDEA, open the **Maven** tool window, expand **Lifecycle**, then run **clean** followed by **test**.
 
-Проектот го користи Page Object Model за одвојување на локаторите и интеракциите со веб-страниците од тест-сценаријата.
-
-Класата UiPage содржи заеднички методи за интеракција со UI елементите.
-
-Класата UiTest управува со иницијализацијата и затворањето на WebDriver.
-
-Класата UserManagementTest овозможува креирање и автоматско чистење на тест-корисниците.
-
-Класата UserData генерира уникатни тест-податоци со UUID.
-
-## Извршување
-
-Потребни се Java 17, Maven и Mozilla Firefox.
-Тестовите може да се извршат со командата:
-
-`mvn clean test`
-
-Алтернативно, преку IntelliJ IDEA:
-Maven → Lifecycle → clean → test
-
-Сите 16 тестови се успешно извршени.
+Check the Maven test summary for the current result. The shared demo's data and availability can change between runs.
